@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Iniciar sesión · ARY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --p50:#ffd3ec; --p300:#e02b96; --p500:#b61673; --p700:#6e0f4e;
+      --bg1:#14020c; --bg2:#2c051d;
+      --txt:#fff; --muted:rgba(255,255,255,.75);
+      --glass:rgba(44,5,29,.45); --brd:rgba(255,255,255,.12);
+      --glow:rgba(224,43,150,.55); --shadow:rgba(224,43,150,.18);
+      --rad-xl:1.2rem; --rad-lg:1rem; --rad-md:.8rem;
+      /* coords del puntero */
+      --mx:-100px; --my:-100px; /* default fuera de pantalla */
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--txt);
+      min-height:100svh; display:grid; place-items:center; overflow:hidden;
+      background: radial-gradient(1200px 900px at 12% -10%, rgba(182,22,115,.25) 0, transparent 55%),
+                  radial-gradient(1000px 800px at 120% 20%, rgba(224,43,150,.14) 0, transparent 60%),
+                  linear-gradient(135deg,var(--bg1),var(--bg2));
+      position: relative;
+      /* mejor caret en inputs */
+      caret-color: var(--p50);
+    }
+    
+    /* ✨ Textura de ruido sutil para un fondo más rico */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXVpaWl9fX1dbW1bW1t/f39wcHDBwcGJiYl/f39paWlubm5zc3OCgoKPj4+Li4uWlpaRkZGdnZ2UlJSUlJSGhoYUFRQZJAUeAAAAI3RSTlMABAj08vLw7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7uEaFKTAAAA2FJREFUeNpiYGBkEGPAD5aBQQY0jYyMjAxy/v//kw8GABsdgxygAASf//8ZGMyAs38bGA4wMAgA2Q2KgNoAASf//28wMOz/b2BgGGA2AADJBmKgNgAASf//rwzM/v8nYGBgGCA2AABpBsKgNgAASf//rwxM/v8/gYFhANgAAGo2CA1gAASf/78xMPz/Pxggg9gAAGI2CA1gAASf/78xMPz/fwz//39gAGI2CA1gAASf/78xMPz//wz8//8/AgCMSAQ1gAASf/78x8Lw/78Z+P//ZwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAASf/78x8Lw//8Z+P//BwACMSSAQ1gAAQYAwJEB+d5+08wAAAAASUVORK5CYII=');
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .blobs{position:fixed; inset:0; z-index:-1; pointer-events:none}
+    .blob{position:absolute; border-radius:50%; filter:blur(140px); opacity:.28;
+      background:conic-gradient(from 0deg, var(--p300), var(--p700), var(--p300));
+      animation:float 26s ease-in-out infinite alternate}
+    .b1{width:640px;height:640px; left:-12%; top:-18%; animation-duration:32s}
+    .b2{width:520px;height:520px; right:-10%; bottom:-12%; animation-duration:24s; animation-delay:-8s}
+    .b3{width:420px;height:420px; right:18%; top:10%; animation-duration:20s; animation-delay:-12s}
+    @keyframes float{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-40px,40px) rotate(35deg)}}
+
+    .card{
+      width:min(92vw, 440px); padding:clamp(1.1rem, 3.2vw, 1.6rem);
+      border-radius: calc(var(--rad-xl) + .2rem);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--brd);
+      backdrop-filter:saturate(140%) blur(16px);
+      box-shadow: 0 24px 60px -12px var(--shadow), inset 0 0 0 1px rgba(255,255,255,.04);
+      position:relative; isolation:isolate;
+      transition: transform .25s ease, box-shadow .25s ease;
+      /* ✨ Animación de entrada */
+      animation: fade-slide-up .6s ease-out;
+    }
+    @keyframes fade-slide-up {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 70px -15px var(--shadow), inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+    .card::before{
+      content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
+      background:linear-gradient(135deg, rgba(224,43,150,.9), rgba(255,255,255,.12));
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude; opacity:.18;
+      pointer-events:none;
+      transition: opacity .25s ease;
+    }
+    .card:hover::before { opacity: .4; }
+
+    /* halo que responde al puntero sobre la tarjeta */
+    .card::after{
+      content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+      background: radial-gradient(220px 220px at var(--mx) var(--my), rgba(224,43,150,.16), transparent 60%);
+      opacity:.6; mix-blend-mode:screen; transition:opacity .25s ease;
+    }
+
+    /* ✨ Animación escalonada */
+    .card > * { animation: fade-in .5s ease-out backwards; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .brand { animation-delay: .2s; }
+    form { animation-delay: .3s; }
+    .field:nth-of-type(1) { animation-delay: .4s; }
+    .field:nth-of-type(2) { animation-delay: .5s; }
+    .row { animation-delay: .6s; }
+    .btn { animation-delay: .7s; }
+    .fine { animation-delay: .8s; }
+
+
+    .brand{display:flex; align-items:center; gap:.9rem; justify-content:center; margin-bottom:1rem}
+    .logo-wrap{
+      width:70px; aspect-ratio:1; border-radius:22%; display:grid; place-items:center;
+      background: radial-gradient(60% 60% at 30% 30%, rgba(255,255,255,.12), transparent 60%),
+                  linear-gradient(135deg, rgba(182,22,115,.35), rgba(224,43,150,.15));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 10px 25px rgba(0,0,0,.35), 0 0 34px -6px var(--glow);
+      position:relative; overflow:hidden; transform-style:preserve-3d;
+      transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
+    }
+    .logo-wrap::after{
+      content:""; position:absolute; inset:-40%;
+      background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%);
+      transform: translateX(-130%) rotate(18deg);
+      animation:shine 6s ease-in-out infinite; animation-delay: 2s;
+    }
+    @keyframes shine{0%{transform:translateX(-130%) rotate(18deg)}40%{transform:translateX(130%) rotate(18deg)}100%{transform:translateX(130%) rotate(18deg)}}
+    .logo{height:62%; filter: drop-shadow(0 4px 14px rgba(224,43,150,.45)) drop-shadow(0 0 6px rgba(255,255,255,.2)); transform:translateZ(16px); transition: all .25s ease;}
+    .logo-wrap:hover{transform:rotateX(8deg) rotateY(-8deg) scale(1.03); filter:drop-shadow(0 0 22px rgba(224,43,150,.35))}
+
+    .title{display:flex; flex-direction:column; line-height:1;}
+    .title .t1{
+      font-weight:900; letter-spacing:-.5px; font-size:1.35rem;
+      background:linear-gradient(90deg,#fff,var(--p50)); -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow:0 0 22px rgba(224,43,150,.25);
+    }
+    .title .t2{margin-top:.35rem; font-weight:600; font-size:.92rem; color:var(--muted)}
+
+    form{margin-top:.4rem}
+    .field{position:relative; margin-top:1.1rem}
+
+    /* ✨ Iconos SVG dentro de los campos */
+    .field-icon {
+      position: absolute;
+      left: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      transition: color .2s ease;
+    }
+
+    .input{
+      width:100%; padding:1rem .95rem .9rem 2.5rem; /* Aumentar padding izquierdo para el icono */
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+      border-radius:var(--rad-lg); color:var(--txt);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.1);
+      transition: all .2s ease;
+    }
+    .input::placeholder{color:transparent}
+    .label{
+      position:absolute; left:2.5rem; top:50%; transform:translateY(-50%);
+      color:var(--muted); pointer-events:none;
+      padding:0 .25rem;
+      transition: all .18s ease-in-out;
+    }
+    .input:focus{outline:none; border-color: rgba(224,43,150,.55);
+      box-shadow:0 0 0 4px rgba(224,43,150,.18), inset 0 1px 2px rgba(0,0,0,.1);
+      transform: scale(1.01);
+    }
+    .input:focus + .label,
+    .input:not(:placeholder-shown) + .label{
+      top:-.48rem; font-size:.75rem; color:#fff;
+      background:linear-gradient(180deg, var(--bg2) 50%, transparent 50%);
+    }
+    /* el icono también cambia de color */
+    .input:focus ~ .field-icon,
+    .input:not(:placeholder-shown) ~ .field-icon { color: var(--p50); }
+    
+    /* Icono/btn toggle password */
+    .toggle{
+      position:absolute; right:.6rem; top:50%; transform:translateY(-50%);
+      border:none; background:transparent; color:var(--muted); cursor:pointer;
+      padding:.4rem .5rem; border-radius:.6rem;
+      transition: color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .toggle svg { width: 20px; height: 20px; }
+    .toggle:hover{ color:#fff; background:rgba(255,255,255,.06); transform: translateY(-50%) scale(1.15); }
+
+    .row{ margin-top:.8rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:var(--muted); font-size:.92rem; }
+    .check{display:flex; align-items:center; gap:.5rem}
+    input[type="checkbox"]{width:18px;height:18px; accent-color: var(--p500);}
+    .link{color:var(--p50); text-decoration:none}
+    .link:hover{text-decoration:underline}
+
+    .btn{
+      width:100%; margin-top:1.3rem; padding:.95rem 1rem; font-weight:800; letter-spacing:.3px;
+      border:none; border-radius:var(--rad-lg); cursor:pointer; color:#14020c;
+      background:linear-gradient(135deg, var(--p300), var(--p500));
+      background-size: 200% auto;
+      box-shadow:0 14px 28px rgba(224,43,150,.25), 0 0 24px -8px var(--glow);
+      transition: all .25s ease-in-out;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn:hover{
+      transform:translateY(-3px) scale(1.02);
+      box-shadow:0 18px 36px rgba(224,43,150,.3), 0 0 38px -8px var(--glow);
+      background-position: right center; filter: brightness(1.1);
+    }
+    .btn:active{transform:translateY(0) scale(1)}
+    .btn:disabled { cursor: not-allowed; opacity: .7; transform: none; filter: grayscale(50%); box-shadow: none; }
+    
+    /* Spinner de carga para el botón */
+    .btn .btn-text { transition: opacity .2s ease-out; }
+    .btn .spinner { position: absolute; width: 24px; height: 24px; border: 3px solid transparent; border-top-color: #14020c; border-radius: 50%; animation: spin 1s linear infinite; opacity: 0; transition: opacity .2s ease-in; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn.loading .btn-text { opacity: 0; }
+    .btn.loading .spinner { opacity: 1; }
+
+    .fine{margin-top:1.2rem; text-align:center; font-size:.85rem; color:var(--muted)}
+    a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--p300);outline-offset:3px;border-radius:.6rem}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    /* =============================== */
+    /* ⚡️ CURSOR ILUMINADO PERSONALIZADO */
+    /* =============================== */
+    /* Ocultamos el cursor nativo solo en dispositivos con puntero fino */
+    @media (pointer: fine) {
+      body, button, a, input, label { cursor: none; }
+    }
+
+    /* Capa spotlight global que sigue al puntero */
+    .spotlight {
+      position: fixed; inset: -40vmax; pointer-events: none; z-index: 3;
+      background: radial-gradient(220px 220px at var(--mx) var(--my), rgba(224,43,150,.28), rgba(182,22,115,.14) 35%, transparent 60%);
+      mix-blend-mode: screen; opacity: .75; transition: opacity .25s ease;
+    }
+    /* se atenúa si el puntero sale */
+    body.dim .spotlight { opacity:.15; }
+
+    /* Elemento cursor (punto + halo) */
+    .cursor { position: fixed; left:0; top:0; width:18px; height:18px; z-index: 4; pointer-events:none; transform: translate(-50%, -50%); }
+    .cursor__dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 14px 4px rgba(255,255,255,.35), 0 0 36px rgba(224,43,150,.5);
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+      transition: transform .1s ease-out;
+    }
+    .cursor__ring {
+      position:absolute; left:50%; top:50%; transform: translate(-50%,-50%);
+      width: 38px; height: 38px; border-radius: 50%;
+      box-shadow: 0 0 60px 16px rgba(224,43,150,.32), inset 0 0 18px rgba(224,43,150,.25);
+      border:1px solid rgba(255,255,255,.35);
+      background: radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,.15), transparent 60%);
+      filter: blur(0.2px);
+      transition: transform .18s ease, opacity .2s ease;
+      opacity:.9;
+    }
+    /* estados */
+    .cursor.is-active .cursor__ring { transform: translate(-50%,-50%) scale(1.4); }
+    .cursor.is-hover .cursor__ring { transform: translate(-50%,-50%) scale(1.7); opacity:1; box-shadow: 0 0 80px 22px rgba(224,43,150,.5), inset 0 0 22px rgba(224,43,150,.25); }
+    .cursor.is-hidden { opacity:0; }
+
+    /* Resaltado en elementos interactivos al pasar el puntero */
+    .glow-target:hover { box-shadow: 0 0 0 2px rgba(224,43,150,.45), 0 0 34px -6px var(--glow), inset 0 0 0 1px rgba(255,255,255,.06); }
+  </style>
+</head>
+<body>
+  <!-- Spotlight global que ilumina donde está el puntero -->
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <div class="blobs" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <main class="card" role="main" aria-labelledby="loginTitle">
+    <div class="brand">
+      <div class="logo-wrap"><img src="/IMAGOTIPO.png" alt="Logo ARY" class="logo"></div>
+      <div class="title">
+        <span class="t1" id="loginTitle">Inicia sesión</span>
+        <span class="t2">Bienvenido de nuevo a ARY</span>
+      </div>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <input id="email" name="email" type="email" class="input glow-target" placeholder=" " required autocomplete="email">
+        <label for="email" class="label">Correo electrónico</label>
+        <div class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V56A8,8,0,0,0,224,48Zm-8,136H40V74.2l84.4,72.3a8,8,0,0,0,9.2,0L216,74.2V184Z"></path></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <input id="password" name="password" type="password" class="input glow-target" placeholder=" " required minlength="4" autocomplete="current-password">
+        <label for="password" class="label">Contraseña</label>
+        <div class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm40-84H88V56a40,40,0,0,1,80,0Z"></path></svg>
+        </div>
+        <button type="button" class="toggle glow-target" aria-label="Mostrar u ocultar contraseña" id="togglePass">
+          <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 256 256"><path d="M247.3,122.8,226,99a8,8,0,0,0-11.3,1.3,8.1,8.1,0,0,0,1.3,11.3L234.7,128,216,144.4a8.1,8.1,0,0,0-1.3,11.3,8,8,0,0,0,11.3,1.3l21.3-23.8A8,8,0,0,0,247.3,122.8ZM40,99,18.7,122.8a8,8,0,0,0,0,10.4L40,157a8,8,0,0,0,11.3-1.3,8.1,8.1,0,0,0-1.3-11.3L31.3,128,49.9,111.6a8.1,8.1,0,0,0,1.3-11.3A8,8,0,0,0,40,99Zm180-2.2A109.8,109.8,0,0,0,128,64C72,64,24.1,114.7,21,125.1a8,8,0,0,0,0,5.8C24.1,141.3,72,192,128,192s103.9-50.7,107-61.1A8,8,0,0,0,220,125.1C216.9,114.7,168,64,128,64Zm-92,64a32,32,0,1,1,32,32A32.1,32.1,0,0,1,128,128Z"></path></svg>
+          <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 256 256" style="display: none;"><path d="M228.3,89.3,212,71.6a8.2,8.2,0,0,0-11.4,0,8.1,8.1,0,0,0,0,11.4L219.3,104,198,122.7a8.1,8.1,0,0,0,0,11.4,8.2,8.2,0,0,0,11.4,0l18.7-18.7,18.6-18.7A8.1,8.1,0,0,0,228.3,89.3ZM58,122.7,36.7,104,55.3,85.4a8.1,8.1,0,0,0,0-11.4,8.2,8.2,0,0,0-11.4,0L25.3,92.6a8.1,8.1,0,0,0,0,11.4l18.6,18.7,18.7,18.7a8.2,8.2,0,0,0,11.4,0,8.1,8.1,0,0,0,0-11.4ZM128,96a32,32,0,0,0-27.9,15.1,8.1,8.1,0,0,0,7,12.1,16,16,0,0,1,20.9-20.9,8,8,0,0,0-3-15.8A31.9,31.9,0,0,0,128,96Zm99,29.1C224.2,132.3,184,176,128,176s-96.2-43.7-99-50.9a8,8,0,0,1,0-6.2C31.8,111.7,72,68,128,68s96.2,43.7,99,50.9A8,8,0,0,1,227,125.1Z"></path></svg>
+        </button>
+      </div>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" id="remember" name="remember" />
+          <span>Recordarme</span>
+        </label>
+        <a href="#" class="link glow-target">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <button class="btn glow-target" type="submit">
+        <span class="btn-text">Entrar</span>
+        <div class="spinner"></div>
+      </button>
+
+      <p class="fine">¿No tienes cuenta? <a class="link glow-target" href="/register.html">Crear una</a></p>
+
+    </form>
+  </main>
+
+  <!-- elemento visual del cursor -->
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('#loginForm');
+    const emailInput = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const toggleBtn = document.querySelector('#togglePass');
+    const eyeOpen = document.querySelector('#eye-open');
+    const eyeClosed = document.querySelector('#eye-closed');
+    const submitBtn = document.querySelector('.btn');
+
+    /* =============================== */
+    /* ⚡️ LÓGICA DEL CURSOR ILUMINADO */
+    /* =============================== */
+    const root = document.documentElement;
+    const cursor = document.querySelector('.cursor');
+    const ring = cursor.querySelector('.cursor__ring');
+    let raf, x = -100, y = -100, lx = x, ly = y; // posición real y suavizada
+
+    const updateSpot = (e) => {
+      x = e.clientX; y = e.clientY;
+      root.style.setProperty('--mx', x + 'px');
+      root.style.setProperty('--my', y + 'px');
+    };
+
+    const loop = () => {
+      // suavizado tipo lerp para el anillo
+      lx += (x - lx) * 0.18;
+      ly += (y - ly) * 0.18;
+      cursor.style.transform = `translate(${lx}px, ${ly}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+
+    // mostrar/ocultar al entrar/salir
+    const onEnter = () => { cursor.classList.remove('is-hidden'); document.body.classList.remove('dim'); };
+    const onLeave = () => { cursor.classList.add('is-hidden'); document.body.classList.add('dim'); };
+
+    window.addEventListener('mousemove', (e) => { updateSpot(e); onEnter(); }, { passive: true });
+    window.addEventListener('mouseenter', onEnter);
+    window.addEventListener('mouseleave', onLeave);
+
+    // estados de click
+    window.addEventListener('mousedown', () => cursor.classList.add('is-active'));
+    window.addEventListener('mouseup',   () => cursor.classList.remove('is-active'));
+
+    // resaltar cuando esté sobre elementos interactivos
+    const interactiveSel = 'button, a, .input, .toggle, input[type="checkbox"]';
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.closest(interactiveSel)) cursor.classList.add('is-hover');
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest && e.target.closest(interactiveSel)) cursor.classList.remove('is-hover');
+    });
+
+    // desactivar en pantallas táctiles
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    if (isCoarse) {
+      cursor.style.display = 'none';
+      document.querySelector('.spotlight').style.display = 'none';
+    } else {
+      loop();
+    }
+
+    /* =============================== */
+    /* 🔒 LÓGICA DEL LOGIN (original)  */
+    /* =============================== */
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      eyeOpen.style.display = isPassword ? 'none' : 'block';
+      eyeClosed.style.display = isPassword ? 'block' : 'none';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      
+      // Lógica del botón con clase 'loading'
+      submitBtn.disabled = true;
+      submitBtn.classList.add('loading');
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      try {
+        const resp = await fetch('http://localhost:3000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          alert(data.msg || 'Credenciales incorrectas');
+        } else {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          window.location.assign('/apps.html');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error de conexión con el servidor');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

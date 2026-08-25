@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Aplicaciones · ARY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary-50:#ffd3ec; --primary-300:#e02b96; --primary-500:#b61673; --primary-700:#6e0f4e;
+      --bg-start:#14020c; --bg-end:#2c051d;
+      --text:#ffffff; --muted:rgba(255,255,255,.72);
+      --glass-brd:rgba(255,255,255,.12); --shadow:rgba(224,43,150,.18);
+      --radius-xl:1.6rem; --radius-lg:1.1rem; --maxw:1200px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 800px at 10% -10%, rgba(182,22,115,.25) 0, transparent 55%),
+        radial-gradient(1000px 800px at 110% 20%, rgba(224,43,150,.16) 0, transparent 60%),
+        linear-gradient(135deg,var(--bg-start),var(--bg-end));
+      min-height:100svh; overflow-x:hidden;
+    }
+
+    /* Header */
+    .wrap{max-width:var(--maxw);margin-inline:auto;padding:0 1.25rem}
+    header.hero{
+      margin:1rem; border-radius:var(--radius-lg);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+      border:1px solid var(--glass-brd);
+      backdrop-filter:saturate(140%) blur(14px);
+      box-shadow:0 18px 50px -8px var(--shadow);
+      position:sticky; top:.75rem; z-index:30;
+    }
+    .header-row{
+      display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.25rem;
+    }
+    .brand{display:flex; align-items:center; gap:.9rem;}
+    .brand-logo{height:56px;}
+    .brand-title{display:flex; flex-direction:column;}
+    .brand-title .top{
+      font-weight:900; font-size:1.15rem;
+      background:linear-gradient(90deg,#fff,var(--primary-50));
+      -webkit-background-clip:text; color:transparent;
+    }
+    .brand-title .sub{margin-top:.25rem; font-weight:600; font-size:.86rem; color:var(--muted);}
+    .actions{display:flex; align-items:center; gap:.6rem;}
+
+    /* Buttons */
+    .btn-ghost, .logout-btn, .admin-btn{
+      padding:.55rem .9rem; border:none; border-radius:.7rem; font-weight:800; cursor:pointer;
+      transition: transform .15s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
+    }
+    .btn-ghost{
+      background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--glass-brd);
+    }
+    .btn-ghost:hover{transform:translateY(-1px)}
+    .admin-btn{
+      background:linear-gradient(135deg, var(--primary-300), var(--primary-500)); color:#14020c;
+      box-shadow:0 6px 16px rgba(224,43,150,.25);
+    }
+    .admin-btn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(224,43,150,.35)}
+    .logout-btn{
+      background:linear-gradient(135deg, var(--primary-700), var(--primary-300)); color:#fff;
+      box-shadow:0 6px 16px rgba(224,43,150,.25);
+    }
+    .logout-btn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(224,43,150,.35)}
+
+    /* Title row */
+    .title-row{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 0;}
+    .apps-title{
+      font-size:1.9rem; font-weight:900;
+      background:linear-gradient(90deg,#fff,#ffd3ec);
+      -webkit-background-clip:text; color:transparent;
+    }
+
+    /* Grid apps */
+    .apps-grid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
+    .app-card{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.2rem;border-radius:var(--radius-xl);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+      border:1px solid var(--glass-brd);text-decoration:none;color:inherit;
+      transition:.2s;backdrop-filter:saturate(140%) blur(12px); min-height:164px;
+    }
+    .app-card:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(224,43,150,.38);}
+    .app-icon{width:82px;height:82px;border-radius:1.2rem;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--primary-700),var(--primary-300));}
+    .app-initials{font-weight:900;font-size:1.6rem;}
+    .app-label{font-weight:800;color:var(--muted);}
+
+    /* Drawer (admin panel lateral) */
+    .drawer{
+      position:fixed; inset:0 0 0 auto; width:min(420px, 92vw); transform:translateX(100%);
+      background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+      border-left:1px solid var(--glass-brd); backdrop-filter:saturate(140%) blur(14px);
+      box-shadow:-22px 0 60px -18px rgba(0,0,0,.35);
+      transition:transform .28s ease; z-index:40; display:flex; flex-direction:column;
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer-header{
+      display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:1rem 1.2rem;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .drawer-title{font-weight:900; font-size:1.1rem;}
+    .close-x{
+      background:transparent; border:1px solid var(--glass-brd); color:#fff; border-radius:.6rem; padding:.45rem .7rem; cursor:pointer;
+    }
+    .drawer-body{padding:1rem 1.2rem; overflow:auto}
+    .field{margin:.6rem 0}
+    .field label{display:block; margin-bottom:.35rem; color:var(--muted); font-weight:600}
+    .field input{
+      width:100%; padding:.7rem .8rem; border-radius:.7rem; border:1px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.06); color:#fff;
+    }
+
+    /* Checkboxes grid */
+    .checkbox-grid{
+      display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.6rem;
+      margin-top:.4rem;
+    }
+    .check-card{
+      display:flex; align-items:center; gap:.6rem; padding:.8rem; border-radius:.9rem;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    }
+    .check-card input[type="checkbox"]{width:18px; height:18px; accent-color:var(--primary-500);}
+    .check-title{font-weight:700}
+
+    .drawer-footer{padding:1rem 1.2rem; border-top:1px solid rgba(255,255,255,.08)}
+    .save-btn{
+      width:100%; padding:.9rem; border:none; border-radius:.8rem; font-weight:900; cursor:pointer;
+      background:linear-gradient(135deg, var(--primary-300), var(--primary-500)); color:#14020c;
+      box-shadow:0 8px 22px rgba(224,43,150,.28);
+    }
+    .save-btn:hover{transform:translateY(-1px); box-shadow:0 12px 26px rgba(224,43,150,.34)}
+    .hint{margin-top:.45rem; color:var(--muted); font-size:.85rem; text-align:center}
+
+    footer{text-align:center;color:var(--muted);padding:2rem 1rem;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="header-row">
+      <div class="brand">
+        <img src="/IMAGOTIPO.png" alt="Logo ARY" class="brand-logo">
+        <div class="brand-title">
+          <span class="top">ARY · Portal</span>
+          <span class="sub">Acceso rápido a tus aplicaciones</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="adminToggle" class="admin-btn" style="display:none;">Administrar</button>
+        <button id="logoutBtn" class="logout-btn" title="Cerrar sesión">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="title-row">
+      <h2 class="apps-title">Portal de Aplicaciones</h2>
+    </div>
+
+    <!-- LISTA DE APLICACIONES -->
+    <section class="apps-grid" id="appsGrid">
+      <a class="app-card" data-app="examen" href="http://10.20.20.155:3000/" target="_blank" rel="noopener">
+        <div class="app-icon"><span class="app-initials">E</span></div>
+        <span class="app-label">Examen ARY</span>
+      </a>
+      <a class="app-card" data-app="vales" href="#" target="_blank" rel="noopener">
+        <div class="app-icon"><span class="app-initials">V</span></div>
+        <span class="app-label">Vales</span>
+      </a>
+      <a class="app-card" data-app="clientes" href="#" target="_blank" rel="noopener">
+        <div class="app-icon"><span class="app-initials">C</span></div>
+        <span class="app-label">Clientes</span>
+      </a>
+      <a class="app-card" data-app="reportes" href="#" target="_blank" rel="noopener">
+        <div class="app-icon"><span class="app-initials">R</span></div>
+        <span class="app-label">Reportes</span>
+      </a>
+    </section>
+  </main>
+
+  <!-- DRAWER ADMIN -->
+  <aside id="adminDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">Gestión de accesos</div>
+      <button class="close-x" id="closeDrawer">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label for="userEmail">Correo del usuario</label>
+        <input id="userEmail" list="userList" placeholder="usuario@ejemplo.com" autocomplete="off" />
+        <datalist id="userList"></datalist>
+      </div>
+
+      <div class="field">
+        <label>Seleccionar apps permitidas</label>
+        <div id="appsCheckboxes" class="checkbox-grid">
+          <label class="check-card"><input type="checkbox" value="examen"><span class="check-title">Examen ARY</span></label>
+          <label class="check-card"><input type="checkbox" value="vales"><span class="check-title">Vales</span></label>
+          <label class="check-card"><input type="checkbox" value="clientes"><span class="check-title">Clientes</span></label>
+          <label class="check-card"><input type="checkbox" value="reportes"><span class="check-title">Reportes</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button id="saveAccess" class="save-btn">Guardar permisos</button>
+      <div class="hint">Solo administradores</div>
+    </div>
+  </aside>
+
+  <footer>© <span id="y">2025</span> ARY Portal</footer>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('No tienes sesión activa');
+      window.location.href = '/login.html';
+      return;
+    }
+
+    // Cerrar sesión
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login.html';
+      }
+    });
+
+    // Admin toggle
+    const isAdmin = (user.rol || '').toLowerCase() === 'admin';
+    const adminBtn = document.getElementById('adminToggle');
+    const drawer = document.getElementById('adminDrawer');
+    const closeDrawer = document.getElementById('closeDrawer');
+    if (isAdmin) adminBtn.style.display = 'inline-flex';
+    function openDrawer(){ drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); }
+    function hideDrawer(){ drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); }
+    adminBtn.addEventListener('click', openDrawer);
+    closeDrawer.addEventListener('click', hideDrawer);
+    // Cerrar con ESC
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') hideDrawer(); });
+
+    // === AUTOCOMPLETE: cargar correos ===
+    try {
+      const resp = await fetch('/api/usuarios', { headers: { Authorization: 'Bearer ' + token } });
+      const data = await resp.json();
+      const list = document.getElementById('userList');
+      (data.correos || []).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = String(c).toLowerCase();
+        list.appendChild(opt);
+      });
+    } catch (err) {
+      console.error('Error cargando usuarios', err);
+    }
+
+    // Helpers
+    const emailInput = document.getElementById('userEmail');
+    const checkboxes = () => Array.from(document.querySelectorAll('#appsCheckboxes input[type=checkbox]'));
+    const marcarApps = (apps) => {
+      const set = new Set((apps || []).map(a => String(a)));
+      checkboxes().forEach(chk => { chk.checked = set.has(chk.value); });
+    };
+
+    // Cargar apps del usuario seleccionado
+    async function cargarAppsDe(correo) {
+      const c = (correo || '').trim().toLowerCase();
+      if (!c) { marcarApps([]); return; }
+      try {
+        const resp = await fetch(`/api/apps-permitidas/${encodeURIComponent(c)}`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const data = await resp.json();
+        marcarApps(Array.isArray(data.apps) ? data.apps : []);
+      } catch (err) {
+        console.error('Error cargando apps del usuario', err);
+        marcarApps([]);
+      }
+    }
+    emailInput.addEventListener('change', () => cargarAppsDe(emailInput.value));
+    emailInput.addEventListener('input',  () => cargarAppsDe(emailInput.value));
+
+    // Guardar permisos (admin)
+    document.getElementById('saveAccess').addEventListener('click', async () => {
+      if (!isAdmin) return alert('Solo administradores');
+      const correo = (emailInput.value || '').trim().toLowerCase();
+      if (!correo) return alert('Ingresa un correo válido');
+      const selected = checkboxes().filter(chk => chk.checked).map(chk => chk.value);
+      try {
+        const resp = await fetch('/api/apps-permitidas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ correo, apps: selected })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.msg || 'Error desconocido');
+        alert(data.msg || 'Permisos actualizados');
+      } catch (err) {
+        alert('Error guardando permisos: ' + err.message);
+      }
+    });
+
+    // Mostrar/ocultar apps para el usuario actual
+    try {
+      const correoUser = String(user.correo || '').trim().toLowerCase();
+      const resp = await fetch(`/api/apps-permitidas/${encodeURIComponent(correoUser)}`, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const data = await resp.json();
+      const apps = Array.isArray(data.apps) ? data.apps : [];
+      const permitidas = new Set(apps.map(a => String(a)));
+      document.querySelectorAll('.app-card').forEach(card => {
+        if (!isAdmin) {
+          card.style.display = permitidas.has(card.dataset.app) ? '' : 'none';
+        } else {
+          card.style.display = '';
+        }
+      });
+    } catch (err) {
+      console.error('Error cargando apps propias', err);
+    }
+  });
+  </script>
+</body>
+</html>

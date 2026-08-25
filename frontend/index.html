@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>ARY Web | Diseño Renovado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --color-primary-dark:#6e0f4e;
+      --color-primary-base:#b61673;
+      --color-primary-light:#e02b96;
+      --color-text:#ffffff;
+      --color-background:#2c051d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;display:grid;place-items:center;
+      font-family:'Poppins','Segoe UI',Roboto,sans-serif;color:var(--color-text);text-align:center;
+      background:linear-gradient(135deg,var(--color-primary-dark),var(--color-primary-base),var(--color-background));
+      background-size:400% 400%;animation:moveGradient 15s ease infinite;overflow:hidden;position:relative;
+    }
+    @keyframes moveGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    body::before,body::after{
+      content:"";position:absolute;left:50%;min-width:300vw;min-height:300vh;background-color:var(--color-primary-light);
+      animation:rotate 20s linear infinite;z-index:0;
+    }
+    body::before{bottom:15vh;border-radius:45%;opacity:.1}
+    body::after{bottom:12vh;opacity:.15;border-radius:47%}
+    @keyframes rotate{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+
+    main{
+      position:relative;z-index:1;padding:2.5rem 3rem;display:flex;flex-direction:column;align-items:center;gap:1.2rem;
+      background:rgba(0,0,0,.2);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+      border-radius:20px;border:1px solid rgba(255,255,255,.1);box-shadow:0 25px 50px rgba(0,0,0,.3);
+      animation:fadeInContainer .8s ease-out forwards;max-width:520px;width:min(92vw,520px);
+    }
+    @keyframes fadeInContainer{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    main>*{opacity:0;animation:fadeInUp .6s ease-out forwards}
+    img{animation-delay:.2s} h1{animation-delay:.4s} p{animation-delay:.6s} .btn{animation-delay:.8s}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    img{width:180px;height:auto;object-fit:contain;filter:drop-shadow(0 15px 20px rgba(0,0,0,.4));transition:transform .4s cubic-bezier(.25,.46,.45,.94)}
+    img:hover{transform:scale(1.08) rotate(-3deg)}
+    h1{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:900;letter-spacing:1px;margin:0;
+      text-shadow:0 5px 20px rgba(0,0,0,.4);
+      background:linear-gradient(145deg,#ffffff,#ffd6f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    p{font-size:clamp(1rem,2.5vw,1.1rem);opacity:.9;margin:0;max-width:40ch}
+
+    .btn{
+      display:inline-block;margin-top:1rem;padding:.9rem 2.2rem;border-radius:50px;background:var(--color-text);
+      color:var(--color-primary-base);text-decoration:none;font-weight:700;font-size:1rem;transition:all .3s ease;
+      box-shadow:0 4px 15px rgba(255,255,255,.2);border:2px solid transparent;cursor:pointer
+    }
+    .btn:hover{
+      transform:translateY(-5px) scale(1.05);
+      background:transparent;color:var(--color-text);border-color:var(--color-text);
+      box-shadow:0 8px 25px rgba(255,255,255,.3)
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/IMAGOTIPO.png" alt="Logo ARY" />
+    <h1>ARY WEB</h1>
+    <p>Sistema.</p>
+    <a class="btn" href="/login.html">Iniciar sesión</a>
+  </main>
+</body>
+</html>

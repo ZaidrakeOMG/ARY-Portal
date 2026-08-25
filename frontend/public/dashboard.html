@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+  </head>
+  <body>
+    <h2 id="hello"></h2>
+    <button id="logout">Cerrar sesión</button>
+
+    <script>
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      if (!user) window.location.href = '/';
+
+      document.getElementById('hello').textContent = `Hola, ${user.nombre}`;
+
+      document.getElementById('logout').addEventListener('click', () => {
+        localStorage.clear();
+        window.location.href = '/';
+      });
+    </script>
+  </body>
+</html>
+
