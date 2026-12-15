@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scanner Tickets y Vales | ARY</title>
+<style>
+:root{font:15px system-ui,sans-serif;color:#27232c;background:#f5f2f6;--ary:#a81769}*{box-sizing:border-box}body{margin:0}header{background:#6e0f4e;color:white;padding:18px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}header a{color:white}h1{font-size:22px;margin:0}main{max-width:1280px;margin:auto;padding:24px}section{background:white;border:1px solid #e8e2e9;border-radius:14px;padding:20px;margin-bottom:16px}h2{font-size:18px;margin:0 0 14px}p{line-height:1.5}label{display:grid;gap:5px;font-weight:600;font-size:13px}input,select,button{font:inherit;border:1px solid #cfc7d1;border-radius:8px;padding:9px;min-width:0}button{cursor:pointer;background:white}button.primary{background:var(--ary);color:white;border-color:var(--ary);font-weight:700}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid #c84c99;outline-offset:2px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.muted{color:#6b6370;font-size:13px}.status{white-space:pre-wrap;min-height:1.4em}.metrics{display:flex;gap:12px;flex-wrap:wrap}.metric{flex:1;min-width:130px;background:#f9f4f8;padding:12px;border-radius:10px}.metric b{font-size:24px;display:block}.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(270px,360px);gap:16px}.tablewrap{overflow:auto;max-height:510px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #e8e2e9;vertical-align:top}th{position:sticky;top:0;background:white}td button{font-size:12px;padding:5px}.valid{color:#17663a;font-weight:700}.pending{color:#8a4f13;font-weight:700}#preview{width:100%;max-height:530px;object-fit:contain;background:#f7f7f7;border-radius:8px}#folders details{margin-left:10px;padding:4px}summary{cursor:pointer;overflow-wrap:anywhere}#related button{margin:4px}#detail[hidden], [hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}#filters{margin:12px 0}#folders{max-height:400px;overflow:auto}@media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:12px}section{padding:14px}}
+</style></head><body>
+<header><a href="/apps.html">← Aplicaciones</a><h1>Scanner Tickets y Vales</h1></header>
+<main>
+<section><h2>Digitalizar documentos</h2><p class="muted">Escanea con Canon IJ Scan Utility a 300 dpi y selecciona los archivos. Los PDF se convierten en imágenes por página. El original queda guardado.</p>
+<form id="upload"><div class="fields">
+<label>Tipo de escaneo<select name="type"><option>ARY Vales</option><option>Vales prepagados</option><option>Flotillas</option></select></label>
+<label>Documento<select name="kind"><option>Ticket</option><option>Vale</option></select></label>
+<label>Estación (Polaris)<input name="station" placeholder="Identificador exacto"></label>
+<label>Folio de ticket (opcional)<input name="folio" maxlength="160"></label>
+<label>Cliente (opcional)<input name="client" maxlength="160"></label>
+<label>Fecha de venta (opcional)<input name="date" type="date"></label>
+</div><p class="muted">Para lotes, selecciona únicamente el tipo y la estación; completa los folios y clientes pendientes desde la bitácora. Si un vale tiene un folio diferente, introduce el folio del ticket asociado.</p>
+<label>PDF, PNG o JPG (varios archivos)<input id="files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
+<div class="actions"><button class="primary" id="send" type="submit">Procesar y guardar</button><span id="uploadStatus" class="status" role="status"></span></div></form></section>
+<section><div class="metrics" id="metrics"></div></section>
+<div class="layout"><div>
+<section><h2>Bitácora de escaneos</h2><div id="filters" class="fields">
+<label>Buscar<input id="search" placeholder="Folio, cliente, estación, fecha"></label>
+<label>Tipo<select id="typeFilter"><option value="">Todos</option><option>ARY Vales</option><option>Vales prepagados</option><option>Flotillas</option></select></label>
+<label>Estado<select id="stateFilter"><option value="">Todos</option><option>Validado</option><option>Pendiente</option></select></label>
+<label>Estación<input id="stationFilter"></label><label>Desde<input type="date" id="from"></label><label>Hasta<input type="date" id="to"></label>
+</div><button id="reload">Actualizar</button><p id="loadStatus" class="status" role="status"></p><div class="tablewrap"><table><thead><tr><th>Tipo / documento</th><th>Folio / cliente</th><th>Estación / fecha</th><th>Estado</th><th>Digitalizó</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>Explorador de carpetas</h2><p class="muted">Tipo → Cliente → Estación → Año → Mes → Fecha → Folio</p><div id="folders"></div></section>
+</div><section id="detail"><h2>Detalle del documento</h2><p id="empty">Selecciona un documento en la bitácora.</p><div id="detailBody" hidden>
+<img id="preview" alt="Imagen original digitalizada"><div class="actions"><button id="full">Abrir imagen</button><button id="download">Original</button></div>
+<p id="recordInfo"></p><p id="warnings" class="muted"></p>
+<h2>Tickets y vales relacionados</h2><div id="related"></div>
+<h2>Clasificación / revalidación</h2><form id="edit"><div class="fields">
+<label>Tipo<select name="type"><option>ARY Vales</option><option>Vales prepagados</option><option>Flotillas</option></select></label><label>Documento<select name="kind"><option>Ticket</option><option>Vale</option></select></label>
+<label>Folio de ticket<input name="folio"></label><label>Cliente<input name="client"></label><label>Estación<input name="station"></label><label>Fecha<input name="date" type="date"></label>
+</div><div class="actions"><button class="primary" type="submit">Guardar y consultar Polaris</button></div></form>
+<p id="editStatus" role="status"></p><details><summary>Texto reconocido (OCR)</summary><pre id="ocr"></pre></details><details><summary>Historial de cambios</summary><pre id="history"></pre></details>
+</div></section></div></main>
+<script type="module">
+const API='' + '/api/scanner';
+const $=id=>document.getElementById(id);
+const token=localStorage.getItem('token'); if(!token)location.replace('/login.html');
+let all=[],selected=null,previewUrl=null,previewSequence=0;
+function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text??'';if(cls)n.className=cls;return n;}
+function button(text,fn){const b=node('button',text);b.type='button';b.addEventListener('click',fn);return b;}
+async function api(endpoint='',options={}) {
+  const response=await fetch(API+endpoint,{...options,headers:{Authorization:'Bearer '+token,...options.headers}});
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.msg||'Error HTTP '+response.status);}
+  return response;
+}
+function filters(){
+  const q=$('search').value.trim().toLowerCase(),station=$('stationFilter').value.trim().toLowerCase();
+  return all.filter(r=>(!q||[r.folio,r.client,r.station,r.date,r.type].join(' ').toLowerCase().includes(q))&&(!$('typeFilter').value||r.type===$('typeFilter').value)&&(!$('stateFilter').value||r.status===$('stateFilter').value)&&(!station||r.station.toLowerCase().includes(station))&&(!$('from').value||r.date&&r.date>=$('from').value)&&(!$('to').value||r.date&&r.date<=$('to').value));
+}
+function render(){
+  $('metrics').replaceChildren();
+  for(const [label,count] of [['Tickets',all.filter(r=>r.kind==='Ticket').length],['Vales',all.filter(r=>r.kind==='Vale').length],['Validados en Polaris',all.filter(r=>r.status==='Validado').length],['Pendientes',all.filter(r=>r.status==='Pendiente').length]]){
+    const d=node('div','','metric');d.append(node('b',count),node('span',label));$('metrics').append(d);
+  }
+  $('rows').replaceChildren();
+  const filtered=filters(),tree=new Map();
+  for(const r of filtered){
+    const tr=node('tr');for(const text of [r.type+' / '+r.kind,(r.folio||'Sin folio')+' / '+(r.client||'Sin identificar'),(r.station||'Sin estación')+' / '+(r.date||'Sin fecha')])tr.append(node('td',text));
+    tr.append(node('td',r.status,r.status==='Validado'?'valid':'pending'),node('td',r.createdBy));const td=node('td');td.append(button('Ver',()=>openRecord(r.id)));tr.append(td);$('rows').append(tr);
+    let map=tree;for(const key of [r.type,r.client||'Sin identificar',r.station||'Sin estación',r.date?.slice(0,4)||'Sin año',r.date?.slice(0,7)||'Sin mes',r.date||'Sin fecha',r.folio||'Sin folio']){if(!map.has(key))map.set(key,new Map());map=map.get(key);}
+    map.set(r.id,r);
+  }
+  function draw(map,parent){for(const [key,val] of map){if(val instanceof Map){const d=node('details');d.append(node('summary',key));draw(val,d);parent.append(d);}else{const p=node('div');p.append(button(val.kind+' · pág. '+val.page,()=>openRecord(val.id)));parent.append(p);}}}
+  $('folders').replaceChildren();draw(tree,$('folders'));
+  if(!filtered.length)$('folders').append(node('p','Sin documentos para estos filtros.','muted'));
+}
+async function refresh(){try{const r=await api();all=(await r.json()).records||[];render();$('loadStatus').textContent=all.length+' documentos registrados.';}catch(e){$('loadStatus').textContent=e.message;}}
+for(const id of ['search','typeFilter','stateFilter','stationFilter','from','to'])$(id).addEventListener('input',render);
+$('reload').addEventListener('click',refresh);
+$('upload').addEventListener('submit',async e=>{
+  e.preventDefault();const files=[...$('files').files],fields=Object.fromEntries(new FormData(e.target)),out=$('uploadStatus');let added=0,duplicates=0,errors=[];
+  if(files.length>1&&(fields.folio||fields.client||fields.date)){out.textContent='Para lotes elimina folio, cliente y fecha; evita asignar los mismos datos a todos.';return;}
+  $('send').disabled=true;
+  try{for(let i=0;i<files.length;i++){
+    const f=files[i];out.textContent='Procesando '+(i+1)+' de '+files.length+': '+f.name;
+    try{const q=new URLSearchParams({...fields,name:f.name});const res=await api('?'+q,{method:'POST',headers:{'Content-Type':f.type||'application/octet-stream'},body:f});const data=await res.json();added+=data.added.length;duplicates+=data.duplicates.length;}catch(ex){errors.push(f.name+': '+ex.message);}
+  }out.textContent='Guardados: '+added+' · Duplicados: '+duplicates+(errors.length?'\n'+errors.join('\n'):'');if(!errors.length)$('files').value='';await refresh();}
+  finally{$('send').disabled=false;}
+});
+async function openRecord(id){
+  const r=all.find(x=>x.id===id);if(!r)return;selected=id;const seq=++previewSequence;
+  $('empty').hidden=true;$('detailBody').hidden=false;$('editStatus').textContent='';
+  $('recordInfo').textContent=r.kind+' · '+(r.folio||'Sin folio')+' · '+(r.client||'Sin identificar')+' · '+(r.station||'Sin estación')+' · '+(r.date||'Sin fecha')+' · '+r.status+(r.amount==null?'':' · $'+Number(r.amount).toFixed(2))+' · Digitalizó '+r.createdBy;
+  $('warnings').textContent=[r.warning,r.ocrWarning].filter(Boolean).join(' ');$('ocr').textContent=r.ocrText||'Sin texto reconocido';
+  $('history').textContent=(r.history||[]).map(x=>[x.at,x.by,x.type,x.kind,x.folio,x.client,x.station,x.date,x.status].join(' | ')).join('\n')||'Sin cambios';
+  for(const key of ['type','kind','folio','client','station','date'])$('edit').elements[key].value=r[key]||'';
+  $('related').replaceChildren();const related=all.filter(x=>x.id!==r.id&&r.folio&&r.station&&r.date&&r.client&&x.type===r.type&&x.folio===r.folio&&x.station===r.station&&x.date===r.date&&x.client===r.client);
+  for(const x of related)$('related').append(button(x.kind+' · página '+x.page,()=>openRecord(x.id)));
+  if(!related.length)$('related').append(node('p','Sin documentos asociados.','muted'));
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;$('preview').removeAttribute('src');$('full').disabled=true;
+  try{const blob=await (await api('/'+id+'/imagen')).blob();if(seq!==previewSequence)return;previewUrl=URL.createObjectURL(blob);$('preview').src=previewUrl;$('full').disabled=false;}catch(e){if(seq===previewSequence)$('warnings').textContent+=' '+e.message;}
+}
+$('full').addEventListener('click',()=>{if(previewUrl){const a=node('a');a.href=previewUrl;a.target='_blank';a.rel='noopener';a.click();}});
+$('download').addEventListener('click',async()=>{const id=selected;if(!id)return;try{const blob=await(await api('/'+id+'/original')).blob();const url=URL.createObjectURL(blob);const a=node('a');a.href=url;a.download=all.find(r=>r.id===id)?.originalName||'documento';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('editStatus').textContent=e.message;}});
+$('edit').addEventListener('submit',async e=>{e.preventDefault();const id=selected;if(!id)return;const b=e.target.querySelector('button');b.disabled=true;try{const res=await api('/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});const r=await res.json();all=all.map(x=>x.id===r.id?r:x);render();if(selected===id){await openRecord(id);$('editStatus').textContent='Guardado: '+r.status;}}catch(ex){$('editStatus').textContent=ex.message;}finally{b.disabled=false;}});
+refresh();
+</script></body></html>
