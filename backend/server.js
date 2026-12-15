@@ -10,6 +10,7 @@ dotenv.config(); // <-- primero .env
 // Importa después de dotenv para que db.js lea las variables:
 import authRoutes from './routes/auth.js';
 import appsRoutes from './routes/apps.js';
+import scannerRoutes from './routes/scanner.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +26,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Rutas API
 app.use('/api/auth', authRoutes); // => /api/auth/login , /api/auth/register
+app.use('/api/scanner', scannerRoutes);
 app.use('/api', appsRoutes);      // => /api/apps-permitidas
 
 // Arranque
